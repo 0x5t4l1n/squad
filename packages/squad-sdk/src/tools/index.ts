@@ -23,6 +23,7 @@ import { validateStateKey } from '../state-backend.js';
 import { spawnParallel, type FanOutDependencies } from '../coordinator/fan-out.js';
 import { LocalMemoryStore, parseMemoryClass, UnknownMemoryClassError, type CopilotMemoryProviderClient, type MemoryClass } from '../memory/index.js';
 import { resolveUpstreams, buildEffectiveUpstreamContext, formatUpstreamReport } from '../upstream/resolver.js';
+import { localDateStamp } from '../utils/local-date.js';
 
 const tracer = trace.getTracer('squad-sdk');
 const require = createRequire(import.meta.url);
@@ -720,7 +721,7 @@ export class ToolRegistry {
               };
             }
             const sectionName = SECTION_MAP[args.section] ?? 'Learnings';
-            const timestamp = new Date().toISOString().slice(0, 10);
+            const timestamp = localDateStamp();
             await handle.appendHistory(
               sectionName,
               { section: sectionName, content: args.content, timestamp },
@@ -744,7 +745,7 @@ export class ToolRegistry {
           }
 
           const sectionHeader = `## ${SECTION_MAP[args.section] ?? 'Learnings'}`;
-          const timestamp = new Date().toISOString().slice(0, 10);
+          const timestamp = localDateStamp();
           const entry = `\n### ${timestamp}\n${args.content}\n`;
 
           let content = this.storage.readSync(historyFile);
