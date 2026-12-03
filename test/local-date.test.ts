@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { localDateStamp } from '@bradygaster/squad-sdk';
+import { localDateStamp, localTimestampStamp } from '@bradygaster/squad-sdk';
 import { serializeHistoryAppend } from '../packages/squad-sdk/src/state/io/history-io.js';
 
 const EVENING_UTC = '2026-11-10T03:30:00Z';
@@ -33,6 +33,12 @@ describe('local date stamps (#2457)', () => {
 
   it('localDateStamp formats an explicit date with zero-padded month and day', () => {
     expect(localDateStamp(new Date(2026, 0, 5, 12))).toBe('2026-01-05');
+  });
+
+  it('localTimestampStamp uses local date and time, matching localDateStamp', () => {
+    // 03:30 UTC is 19:30 PST on the previous day
+    expect(localTimestampStamp()).toBe('2026-11-09T19-30-00');
+    expect(localTimestampStamp().slice(0, 10)).toBe(localDateStamp());
   });
 
   it('history entries are stamped with the local date', () => {
