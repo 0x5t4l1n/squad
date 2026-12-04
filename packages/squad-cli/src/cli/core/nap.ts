@@ -107,9 +107,11 @@ function humanTokens(bytes: number): string {
 
 function daysAgoFromLine(line: string): number | null {
   // Match dates like 2026-02-28 or ### 2026-02-28
-  const m = line.match(/(\d{4}-\d{2}-\d{2})/);
+  // Date-only stamps are local calendar dates (see localDateStamp), so read them as local
+  // midnight. `new Date('YYYY-MM-DD')` is UTC midnight, which shifts the age by the UTC offset.
+  const m = line.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return null;
-  const d = new Date(m[1]!);
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (isNaN(d.getTime())) return null;
   return (Date.now() - d.getTime()) / (24 * 60 * 60 * 1000);
 }

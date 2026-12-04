@@ -110,7 +110,12 @@ export class DecisionsCollection {
     }
   }
 
-  /** Append a new decision. Date is auto-generated if not provided. */
+  /**
+   * Append a new decision. Date is auto-generated if not provided.
+   *
+   * The date is a local calendar date (`YYYY-MM-DD`). Retention (`squad nap`) reads it as local
+   * midnight, so an entry stays for the same number of calendar days wherever the machine is.
+   */
   async add(decision: Omit<Decision, 'date'>): Promise<void> {
     const filePath = `${this.rootDir}/${resolveCollectionPath('decisions')}`;
     const date = localDateStamp();

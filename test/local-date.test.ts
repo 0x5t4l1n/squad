@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { localDateStamp, localTimestampStamp } from '@bradygaster/squad-sdk';
+import { localDateStamp, localTimestampStamp, localTimestampWithOffset } from '@bradygaster/squad-sdk';
 import { serializeHistoryAppend } from '../packages/squad-sdk/src/state/io/history-io.js';
 
 const EVENING_UTC = '2026-11-10T03:30:00Z';
@@ -39,6 +39,20 @@ describe('local date stamps (#2457)', () => {
     // 03:30 UTC is 19:30 PST on the previous day
     expect(localTimestampStamp()).toBe('2026-11-09T19-30-00');
     expect(localTimestampStamp().slice(0, 10)).toBe(localDateStamp());
+  });
+
+  it('localTimestampWithOffset carries the UTC offset and matches localDateStamp', () => {
+    expect(localTimestampWithOffset()).toBe('2026-11-09T19-30-00-0800');
+    expect(localTimestampWithOffset().slice(0, 10)).toBe(localDateStamp());
+  });
+
+  it('localTimestampWithOffset keeps the repeated DST fall-back hour distinct', () => {
+    // 2026-11-01: 01:30 happens twice in Los Angeles (PDT, then PST)
+    const first = localTimestampWithOffset(new Date('2026-11-01T08:30:00Z'));
+    const second = localTimestampWithOffset(new Date('2026-11-01T09:30:00Z'));
+    expect(first).toBe('2026-11-01T01-30-00-0700');
+    expect(second).toBe('2026-11-01T01-30-00-0800');
+    expect(localTimestampStamp(new Date('2026-11-01T08:30:00Z'))).toBe(localTimestampStamp(new Date('2026-11-01T09:30:00Z')));
   });
 
   it('history entries are stamped with the local date', () => {

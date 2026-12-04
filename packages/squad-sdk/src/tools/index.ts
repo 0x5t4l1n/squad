@@ -23,7 +23,7 @@ import { validateStateKey } from '../state-backend.js';
 import { spawnParallel, type FanOutDependencies } from '../coordinator/fan-out.js';
 import { LocalMemoryStore, parseMemoryClass, UnknownMemoryClassError, type CopilotMemoryProviderClient, type MemoryClass } from '../memory/index.js';
 import { resolveUpstreams, buildEffectiveUpstreamContext, formatUpstreamReport } from '../upstream/resolver.js';
-import { localDateStamp, localTimestampStamp } from '../utils/local-date.js';
+import { localDateStamp, localTimestampWithOffset } from '../utils/local-date.js';
 
 const tracer = trace.getTracer('squad-sdk');
 const require = createRequire(import.meta.url);
@@ -629,7 +629,9 @@ export class ToolRegistry {
           const inboxRel = path.relative(this.squadRoot, inboxDir).split(path.sep).join('/');
 
           const decisionId = randomUUID();
-          const timestamp = localTimestampStamp();
+          // Carries the UTC offset so two decisions made at the same wall-clock time on either side
+          // of a DST fall-back keep distinct headings.
+          const timestamp = localTimestampWithOffset();
           // Lowercase agent slug + summary slug; the summary keeps up to 80 characters so a
           // note is not cut mid-word at 50 (#2299).
           const slug = args.summary

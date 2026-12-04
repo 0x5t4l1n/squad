@@ -23,3 +23,18 @@ export function localTimestampStamp(date: Date = new Date()): string {
     .join('-');
   return `${localDateStamp(date)}T${time}`;
 }
+
+/**
+ * Format a date as `YYYY-MM-DDTHH-mm-ss+HHMM` in the machine's local time zone, with the UTC offset.
+ *
+ * Use this where two stamps must stay distinct even when the local clock repeats an hour
+ * (DST fall-back): the same wall-clock time at different offsets maps to different strings.
+ * The date prefix still agrees with `localDateStamp()`.
+ */
+export function localTimestampWithOffset(date: Date = new Date()): string {
+  const offsetMinutes = -date.getTimezoneOffset();
+  const sign = offsetMinutes >= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMinutes);
+  const offset = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}${String(abs % 60).padStart(2, '0')}`;
+  return `${localTimestampStamp(date)}${offset}`;
+}
