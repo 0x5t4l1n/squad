@@ -554,6 +554,20 @@ describe('Nap — Decision age boundary uses the local calendar date', () => {
     expect(readFileSync(join(squadDir, 'decisions-archive.md'), 'utf-8')).toContain('### 2026-12-30:');
   });
 
+  it('keeps a heading with an impossible date as undated instead of rolling it into an older month', async () => {
+    setPacificEvening();
+    const squadDir = createTestSquadDir({
+      'decisions.md': bigDecisions(['2026-12-30', '2026-12-00', '2026-13-01', '2027-01-25', '2027-01-26', '2027-01-27', '2027-01-28', '2027-01-29']),
+    });
+
+    await runNap({ squadDir });
+
+    const after = readFileSync(join(squadDir, 'decisions.md'), 'utf-8');
+    expect(after).not.toContain('### 2026-12-30:'); // genuinely old, archived
+    expect(after).toContain('### 2026-12-00:'); // not a real date, so undated and preserved
+    expect(after).toContain('### 2026-13-01:');
+  });
+
   it('still reads a legacy date-only heading and an offset timestamp heading', async () => {
     setPacificEvening();
     const squadDir = createTestSquadDir({
